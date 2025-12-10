@@ -50,9 +50,9 @@ if ! docker buildx version &> /dev/null; then
 fi
 
 # 서비스별 빌드 및 푸시
-# build_and_push "employee-service" "../employ-service" "../Docker-files/Dockerfile-employee"
-build_and_push "approval-request-service" "../approval-request-service" "../Docker-files/Dockerfile-approval-request"
-# build_and_push "approval-processing-service" "../approval-processing-service" "../Docker-files/Dockerfile-approval-processing"
+ build_and_push "employee-service" "../employ-service" "../Docker-files/Dockerfile-employee"
+ build_and_push "approval-request-service" "../approval-request-service" "../Docker-files/Dockerfile-approval-request"
+ build_and_push "approval-processing-service" "../approval-processing-service" "../Docker-files/Dockerfile-approval-processing"
 # build_and_push "notification-service" "../notification-service" "../Docker-files/Dockerfile-notification"
 
 echo -e "${GREEN}=== 모든 이미지 빌드 및 푸시 완료! ===${NC}"
