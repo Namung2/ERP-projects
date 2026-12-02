@@ -24,6 +24,7 @@ public class ApprovalRequestService {
     private final ApprovalRequestRepository approvalRequestRepository;
     private final EmployeeValidationService employeeValidationService;
     private final ApprovalGrpcClient approvalGrpcClient;
+    private final RequestIdGenerator requestIdGenerator;
 
     /**
      * 결재 요청 생성
@@ -115,34 +116,11 @@ public class ApprovalRequestService {
     }
 
     /**
-     * 다음 requestId 생성 (자동 증가) - 개선된 버전
+     * 다음 requestId 생성: MongoDB 원자 카운터(findAndModify $inc).
+     * 이전 구현은 findAll() 로 전체 문서를 읽어 max+1 을 계산해 O(n) 이고 동시 요청에서 중복 ID 를 만들었다.
      */
     private Integer getNextRequestId() {
-        try {
-            List<com.erp.approvalrequest.entity.ApprovalRequest> all =
-                    approvalRequestRepository.findAll();
-
-            if (all.isEmpty()) {
-                log.info("No existing approvals, starting from requestId=1");
-                return 1;
-            }
-
-            // 모든 requestId 중 최댓값 찾기
-            Integer maxId = all.stream()
-                    .map(com.erp.approvalrequest.entity.ApprovalRequest::getRequestId)
-                    .max(Integer::compareTo)
-                    .orElse(0);
-
-            Integer nextId = maxId + 1;
-            log.info("Generated next requestId: {} (current max: {})", nextId, maxId);
-
-            return nextId;
-
-        } catch (Exception e) {
-            log.error("Failed to generate requestId, using timestamp-based fallback", e);
-            // Fallback: 타임스탬프 기반 ID 생성
-            return (int) (System.currentTimeMillis() % 1000000);
-        }
+        return requestIdGenerator.next();
     }
 
     /**
